@@ -54,7 +54,18 @@ JWT_SECRET=your_jwt_secret
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
+
+# Optional - AI assistant. Without it the assistant degrades gracefully.
+ANTHROPIC_API_KEY=your_anthropic_key
+ANTHROPIC_MODEL=claude-opus-5
 ```
+
+A ready-to-copy template lives at `backend/.env.example`. The real `.env`
+is gitignored and never committed - copy it across machines by hand.
+
+> Setting up on a new machine? If `MONGODB_URL` points at MongoDB Atlas,
+> add that machine's IP under Atlas > Network Access, or the connection
+> will time out.
 
 ### Frontend (`Frontend/.env`) (optional)
 If frontend and backend run on different ports/domains, you can set:
