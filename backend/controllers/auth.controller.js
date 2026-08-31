@@ -17,11 +17,15 @@ export const signUp = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Never let a signup body escalate to superAdmin — that role is granted
+    // out of band, not claimed at the door.
+    const safeRole = ["user", "admin"].includes(role) ? role : "user";
+
     const newUser = await User.create({
       fullName,
       email,
-      password: hashedPassword, 
-      role
+      password: hashedPassword,
+      role: safeRole
     });
 
     generateToken(newUser, res);
@@ -63,13 +67,18 @@ export const login = async (req, res) => {
 };
 
 export const logout = (req, res) => {
-  res.cookie("jwt", "", { maxAge: 0 });
+  const isProd = process.env.NODE_ENV === "production";
+  res.clearCookie("jwt", {
+    httpOnly: true,
+    sameSite: isProd ? "None" : "Lax",
+    secure: isProd
+  });
   res.status(200).json({ message: "Logged out" });
 };
 
 export const checkAuth = async (req, res) => {
   try {
-    const user = await User.findById(req.user.userId).select("-password");
+    const user = await User.findById(req.user._id).select("-password");
     res.status(200).json(user);
   } catch {
     res.status(500).json({ message: "Internal Server Error" });
